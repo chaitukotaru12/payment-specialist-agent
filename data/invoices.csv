@@ -1,0 +1,51 @@
+invoice_id,vendor,po_number,role,hours,hourly_rate,amount,planted_error
+INV-1001,Helix Lab Services,PO-4503,Clinical Research Associate,27,140,3780,
+INV-1002,Helix Lab Services,PO-4504,Project Manager,39,171,6669,
+INV-1003,Helix Lab Services,PO-4504,Biostatistician,50,182,9100,role_not_in_sow
+INV-1004,Helix Lab Services,PO-4503,Clinical Research Associate,33,140,4620,
+INV-1005,Northbridge Clinical,PO-4502,Data Manager,32,115,3680,
+INV-1006,Northbridge Clinical,PO-9999,Data Manager,23,115,2645,unknown_po
+INV-1007,Vantage Data Partners,PO-9999,Clinical Research Associate,27,130,3510,unknown_po
+INV-1008,Vantage Data Partners,PO-4505,Clinical Research Associate,53,130,6890,
+INV-1009,Vantage Data Partners,PO-4506,Medical Writer,51,154,7854,
+INV-1010,Northbridge Clinical,PO-4502,Project Manager,14,170,2380,
+INV-1011,Helix Lab Services,PO-4504,Project Manager,48,171,8208,
+INV-1012,Helix Lab Services,PO-4503,Medical Writer,50,136,6800,
+INV-1013,Helix Lab Services,PO-4504,Clinical Research Associate,20,140,2800,
+INV-1014,Vantage Data Partners,PO-4506,Data Manager,44,109,4796,
+INV-1015,Northbridge Clinical,PO-4502,Clinical Research Associate,56,131,7336,rate_above_card
+INV-1016,Vantage Data Partners,PO-4505,Project Manager,34,156,5304,
+INV-1017,Vantage Data Partners,PO-4505,Project Manager,27,156,4212,
+INV-1018,Northbridge Clinical,PO-4502,Project Manager,50,170,8500,
+INV-1019,Vantage Data Partners,PO-9999,Project Manager,54,156,8424,unknown_po
+INV-1020,Vantage Data Partners,PO-4506,Biostatistician,24,174,4176,
+INV-1021,Helix Lab Services,PO-4504,Data Manager,53,110,5830,
+INV-1022,Helix Lab Services,PO-4503,Medical Writer,30,136,4080,
+INV-1023,Northbridge Clinical,PO-4501,Medical Writer,59,157,9263,
+INV-1024,Vantage Data Partners,PO-4505,Clinical Research Associate,59,130,7670,
+INV-1025,Helix Lab Services,PO-4504,Clinical Research Associate,13,171,2223,rate_above_card
+INV-1026,Vantage Data Partners,PO-4505,Biostatistician,30,174,5220,
+INV-1027,Helix Lab Services,PO-4503,Medical Writer,35,136,4760,
+INV-1028,Vantage Data Partners,PO-4506,Biostatistician,27,174,4698,
+INV-1029,Vantage Data Partners,PO-4506,Data Manager,14,109,1526,
+INV-1030,Northbridge Clinical,PO-4501,Medical Writer,23,157,3611,
+INV-1031,Vantage Data Partners,PO-4506,Medical Writer,46,154,7084,
+INV-1032,Vantage Data Partners,PO-4506,Biostatistician,55,174,9570,
+INV-1033,Helix Lab Services,PO-4503,Biostatistician,30,182,5460,
+INV-1034,Helix Lab Services,PO-4504,Clinical Research Associate,23,140,3220,
+INV-1035,Helix Lab Services,PO-4503,Clinical Research Associate,51,140,7140,
+INV-1036,Vantage Data Partners,PO-4505,Project Manager,41,156,6396,
+INV-1037,Northbridge Clinical,PO-4501,Biostatistician,35,175,6125,
+INV-1038,Helix Lab Services,PO-4503,Biostatistician,51,182,9282,
+INV-1039,Northbridge Clinical,PO-4502,Data Manager,39,115,4485,
+INV-1040,Vantage Data Partners,PO-4506,Biostatistician,19,174,3306,
+INV-1041,Vantage Data Partners,PO-4506,Medical Writer,26,154,4004,
+INV-1042,Northbridge Clinical,PO-4501,Medical Writer,18,157,2826,
+INV-1043,Vantage Data Partners,PO-9999,Project Manager,25,156,3900,unknown_po
+INV-1044,Vantage Data Partners,PO-4506,Data Manager,45,109,4905,
+INV-1045,Vantage Data Partners,PO-4506,Biostatistician,44,174,7656,
+INV-1046,Northbridge Clinical,PO-4501,Biostatistician,26,175,4550,
+INV-1047,Helix Lab Services,PO-4504,Project Manager,57,171,9747,
+INV-1048,Northbridge Clinical,PO-4501,Data Manager,47,115,5405,role_not_in_sow
+INV-1049,Vantage Data Partners,PO-4506,Medical Writer,33,154,5082,
+INV-1050,Vantage Data Partners,PO-4505,Clinical Research Associate,24,130,3120,

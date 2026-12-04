@@ -1,0 +1,19 @@
+po_number,role,budgeted_hours
+PO-4501,Medical Writer,300
+PO-4501,Biostatistician,400
+PO-4501,Project Manager,300
+PO-4502,Project Manager,300
+PO-4502,Clinical Research Associate,300
+PO-4502,Data Manager,300
+PO-4503,Clinical Research Associate,200
+PO-4503,Medical Writer,200
+PO-4503,Biostatistician,300
+PO-4504,Project Manager,400
+PO-4504,Data Manager,300
+PO-4504,Clinical Research Associate,200
+PO-4505,Biostatistician,200
+PO-4505,Project Manager,400
+PO-4505,Clinical Research Associate,300
+PO-4506,Medical Writer,200
+PO-4506,Data Manager,400
+PO-4506,Biostatistician,200
