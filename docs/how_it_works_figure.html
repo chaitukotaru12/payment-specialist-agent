@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;background:#fff;font-family:"Liberation Serif","Times New Roman",serif;color:#111;padding:46px 52px 30px}
+h1{font-size:36px;font-weight:700;letter-spacing:-.2px}
+.sub{font-style:italic;font-size:20px;color:#333;margin-top:6px}
+.rule{border-top:2.5px solid #111;margin-top:22px}
+.thin{border-top:1px solid #999}
+.row{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid #999}
+.lab{font-variant:small-caps;font-size:21px;padding:19px 10px 12px 0;line-height:1.2}
+.lab i{display:block;font-variant:normal;font-size:16.5px;color:#555;margin-top:3px}
+.cell{padding:17px 0 17px 16px;font-size:20px;line-height:1.38}
+.num{display:inline-block;width:24px;height:24px;border:1.5px solid #111;border-radius:50%;text-align:center;font-size:14px;line-height:21px;font-weight:700;margin-right:8px;vertical-align:1px}
+.shade{background:#f1f1f1}.shade2{background:#e4e4e4}
+.box{border:1.3px solid #111;background:#fff;padding:9px 11px;font-size:18px;line-height:1.35}
+.box b{font-size:18.5px}
+.mono{font-family:"Liberation Mono",monospace;font-size:14.6px;line-height:1.5}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.arrow{text-align:center;font-size:17px;font-style:italic;color:#333;margin:9px 0}
+.small{font-size:17.5px;color:#333}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.cap{font-size:19.5px;line-height:1.45;margin-top:22px}
+.foot{display:flex;justify-content:space-between;font-size:15px;color:#555;margin-top:22px}
+.tag{display:inline-block;border:1px solid #111;font-size:12.5px;padding:0 5px;margin-left:4px;vertical-align:2px;font-variant:small-caps}
+</style></head><body>
+<h1>Payment Specialist Agent: How an Invoice Is Checked</h1>
+<div class="sub">From invoice email to a human approval decision, on one laptop, using RAG and MCP</div>
+<div class="rule"></div>
+
+<div class="row"><div class="lab">Intake<i>email</i></div>
+<div class="cell"><span class="num">1</span>A CRO emails an invoice as a PDF or Word file, with any subject. Every few minutes the agent reads new attachments and keeps only those that match a contract in the folder; everything else is skipped and logged.</div></div>
+
+<div class="row shade"><div class="lab">Agent<i>runs on the laptop</i></div>
+<div class="cell" style="padding-right:14px">
+<div><span class="num">2</span><b>Claude</b> works in a loop: it chooses a tool, reads the result, and decides the next step until the invoice is fully checked.</div>
+<div class="arrow">calls tools through MCP, a standard plug between an AI model and business systems</div>
+<div class="box" style="background:#fafafa"><b>MCP server</b> <span class="small">&nbsp;one tool per task a payment specialist does by hand</span>
+<div class="grid4">
+<div class="box"><b>Inbox</b><br><span class="mono">new_invoice_emails</span></div>
+<div class="box"><b>Invoice</b><br><span class="mono">read_invoice<br>check_invoice</span></div>
+<div class="box" style="border-width:2.2px"><b>Contracts (RAG)</b><br><span class="mono">search_contracts<br>get_contract_clause<br>get_contract_status</span></div>
+<div class="box"><b>Notify</b><br><span class="mono">send_approval_<br>notification</span></div>
+</div></div>
+<div class="arrow">RAG: look it up before you answer</div>
+<div class="box" style="background:#fafafa"><span class="num">3</span><b>Contracts folder on the desktop</b>&nbsp; 2 MSAs, 2 SOWs, 6 change orders (PDF or Word). Each document is split by clause and indexed, so Claude retrieves the few clauses that matter and quotes them. Each document is tagged executed or draft, so an unsigned change order cannot support a charge.</div>
+<div style="margin-top:10px" class="small"><span class="num">4</span>Checks on every invoice: valid PO and SOW, vendor match, change order executed, milestone amount, task and pass-through codes, unit cost within contract, no fees on pass-throughs, arithmetic, duplicate invoice number.</div>
+</div></div>
+
+<div class="row"><div class="lab">Notification<i>email to the owner</i></div>
+<div class="cell"><span class="num">5</span>The owner receives one email per invoice: <i>Verified, ready for your approval</i>, or <i>Not verified</i> with each problem, the amount at stake and the exact clause quoted.
+<div class="res" style="margin-top:9px">
+<div class="box"><b>Test invoice A</b> &nbsp;USD 443,619.63<br>Milestone and pass-through lines match the SOW and an executed change order. <b>Verified.</b></div>
+<div class="box"><b>Test invoice B</b> &nbsp;USD 53,374.01<br>Bills work under an unsigned change order (MSA 6.4, 6.5) and a handling fee on travel (MSA 7.2). <b>Not verified:</b> USD 10,726.88 approvable.</div>
+<div class="box"><b>Test invoice C</b> &nbsp;USD 26,280.00<br>Second CRO: 10 site initiation visits at the SOW unit cost (line A6). <b>Verified.</b></div>
+</div></div></div>
+
+<div class="row shade2" style="border-bottom:2.5px solid #111"><div class="lab">Decision<i>human only</i></div>
+<div class="cell"><span class="num">6</span>The payment specialist approves, holds or disputes. The agent never pays, approves or writes to the vendor; its tools can only email the owner.</div></div>
+
+<div class="cap"><b>Figure 2.</b> The Payment Specialist Agent applies the AAH framework to invoice-to-pay: reading, matching and drafting are automated, the payment decision stays in the Human Window. RAG grounds every finding in the contract text; MCP exposes each task as a tool that Claude, or any other MCP-compatible assistant, can use. Prototype tested on synthetic contracts and invoices for fictional companies.</div>
+<div class="foot"><span>Source: author's prototype (Python, MCP, Claude). Synthetic data only.</span><span>Steps 2 to 4 run locally; Claude is reached through its API.</span></div>
+</body></html>

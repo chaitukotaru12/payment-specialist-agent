@@ -11,6 +11,179 @@ the work I know: **RAG**, **MCP** and **agents**.
 > All vendors, studies, contracts and numbers are synthetic. Nothing comes from a real
 > company or contract.
 
+![Workflow and estimated running cost](docs/workflow_and_cost.png)
+
+---
+
+## Email edition: invoice in, verdict out
+
+The newest part of the project does the payment specialist's daily loop on its own:
+
+1. A vendor emails an invoice (PDF or Word) to your mailbox. The subject does not matter.
+2. The agent, running on your laptop, opens every new email with a PDF or Word attachment,
+   reads the attachment and looks for a match in **your contracts folder** (MSAs, SOWs, change
+   orders, as PDF or Word files): the PO, the SOW or change order number, or the vendor's name.
+   An attachment that matches a contract is treated as an invoice and checked against it.
+   Anything else (a contract, a newsletter, an invoice for work you have no contract for) is
+   skipped and written to the log, so you can see what was ignored and why.
+3. It emails **you**: *VERIFIED, ready for your approval*, or *NOT VERIFIED* with each problem,
+   the amount at stake, and the exact contract clause quoted.
+4. You decide. The agent never pays, approves, or writes to the vendor; its only outgoing
+   email goes to you.
+
+![How the Payment Specialist Agent checks an invoice](docs/how_it_works.png)
+
+### Where RAG and MCP sit in it
+
+**RAG ("look it up before you answer").** `src/contract_library.py` opens every file in the
+contracts folder, splits it into clauses (MSA 6.4, 7.2 ...) and budget lines, and builds a
+search index. When the agent needs to know whether a change order lets the vendor invoice, it
+searches the index, gets back the few clauses that matter, and quotes them. It also records
+whether each document is **executed or still a draft**, because an unsigned change order
+supports nothing.
+
+**MCP ("a standard plug for AI tools").** `src/mcp_server_invoices.py` turns each task a
+payment specialist does by hand into a named tool:
+
+| Tool | The job it does |
+|---|---|
+| `new_invoice_emails` | Open the inbox, take new emails with a PDF or Word file (any subject), keep the attachments that match a contract |
+| `read_invoice` | Read the invoice (PDF or Word): number, vendor, PO, SOW, change orders, lines, total |
+| `search_contracts` | RAG search over the contracts folder |
+| `get_contract_clause` | The exact words of one clause, e.g. MSA 6.4 |
+| `get_contract_status` | Is this SOW or change order executed, or a draft? |
+| `check_invoice` | Every contract rule on the invoice, each finding with its clause |
+| `send_approval_notification` | Email you the result (only you, never the vendor) |
+
+**The agent.** `src/email_agent.py` starts the MCP server and gives the tools to Claude.
+Claude decides which tool to call next for each invoice, for example "the rules flag CO-KCR-03,
+let me check whether it is signed and what MSA 6.4 says", and finishes by sending you the
+notification with its own short note. Without Claude API access the same script calls the same
+tools in a fixed order (**rules-only mode**), so everything works for free; Claude adds the
+judgement and the draft message to the vendor.
+
+The checks (`src/invoice_checks.py`): PO belongs to an executed SOW, vendor matches the PO,
+SOW and change orders quoted are in the folder and executed, milestone amounts match the SOW
+payment schedule, task and pass-through codes exist with unit price within the contracted
+unit cost, no handling or management fee on pass-throughs, arithmetic and totals, duplicate
+invoice numbers.
+
+The same seven tools also work inside Claude Desktop with no code: add a server entry as in
+"Step 3, plug the MCP server into Claude Desktop" below, pointing at `src\mcp_server_invoices.py`,
+then ask *"Check the new invoice emails against the contracts and tell me what to approve."*
+
+### Three test invoices (synthetic)
+
+`invoices/` holds two invoices from the fictional CRO Kestrelmont under PO-7101 and one from
+Velorin under PO-7201, made by
+`src/make_invoices.py` from the contract pack in `sample_contracts/`:
+
+| Invoice | Total (USD) | What it contains | Result |
+|---|---|---|---|
+| KCR-INV-2026-1187 | 443,619.63 | SOW milestone M5 + November pass-throughs | **VERIFIED**, ready for approval |
+| KCR-INV-2026-1204 | 53,374.01 | IDMC work under CO-KCR-03 (an unsigned draft) + 5% handling fee on travel | **NOT VERIFIED**: MSA 6.4 and 6.5 (draft CO, work started early), MSA 7.2 (no fees on pass-throughs). USD 10,726.88 can be approved, 42,647.13 disputed |
+| VCS-INV-2026-0412 | 26,280.00 | Velorin, SOW task A6: 10 site initiation visits at 2,628.00 | **VERIFIED**, ready for approval |
+
+### Set it up on Windows (about 20 minutes)
+
+You need Windows, Python 3.11 or later, and a Gmail account. Type each line in the black
+Command Prompt window and press Enter.
+
+**Step 1. Install Python.** Download it from python.org. On the first installer screen, tick
+**"Add python.exe to PATH"**.
+
+**Step 2. Unzip this project** somewhere easy, for example your Desktop. Open the folder,
+click the address bar at the top, type `cmd` and press Enter. A Command Prompt opens in the
+folder. Then:
+
+```
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**Step 3. Try it with no email at all** (uses the sample contracts and the three test invoices):
+
+```
+python src\email_agent.py --folder invoices --contracts sample_contracts --once
+```
+
+Open `outputs\folder_mode\outbox\`: the `.txt` files are the emails you would have received.
+
+**Step 4. Make a Gmail app password.** The agent signs in to Gmail with an *app password*,
+a separate 16-letter password that only this program uses and that you can delete at any time.
+Go to myaccount.google.com > Security > turn on **2-Step Verification** if it is off. Then
+search the account settings for **App passwords**, create one called "Payment agent", and copy
+the 16 letters.
+
+**Step 5. Fill in your settings.** In the Command Prompt:
+
+```
+copy .env.example .env
+notepad .env
+```
+
+Set `CONTRACTS_FOLDER` to your contracts folder (in File Explorer, Shift + right-click the
+folder > *Copy as path*, then paste), `GMAIL_ADDRESS` to the mailbox the invoices go to, and
+`GMAIL_APP_PASSWORD` to the 16 letters. Save and close. `.env` stays on your laptop: it is in
+`.gitignore`, so it is never uploaded to GitHub.
+
+**Step 6. Check the setup:**
+
+```
+python src\email_agent.py --check-setup
+```
+
+It lists the contracts it found (each marked executed or NOT EXECUTED) and tests the Gmail
+sign-in. Fix any line marked PROBLEM.
+
+**Step 7 (optional). Turn on Claude.** Rules-only mode needs nothing more. For the Claude
+agent, sign in with `ant auth login` (Claude Console account, billed separately from a
+claude.ai subscription), or paste an API key from console.anthropic.com into
+`ANTHROPIC_API_KEY` in `.env`. `--check-setup` shows which mode will run.
+
+**Step 8. Run it:**
+
+```
+python src\email_agent.py
+```
+
+Leave the window open; it checks the inbox every 5 minutes (Ctrl + C stops it). Now email one
+of the invoice PDFs in `invoices\` to your Gmail address, with any subject. Within
+a few minutes you receive the notification, with the invoice attached. Each email is handled
+once (the log is `outputs\processed_invoices.csv`); sending the same invoice again is flagged
+as a possible duplicate. Attachments that match no contract appear in the same log as
+`SKIPPED`, with the reason.
+
+### What has been tested, and what has not
+
+**First live run, 6 December 2026.** On a Windows laptop, the three invoice PDFs were emailed
+to a real Gmail inbox. The agent picked them up, and Claude worked through the MCP tools and
+the RAG search over the contract pack to reach its verdicts:
+
+| Invoice | Verdict | Why |
+|---|---|---|
+| KCR-INV-2026-1187 | VERIFIED | Milestone M5 and pass-throughs match the SOW |
+| KCR-INV-2026-1204 | NOT VERIFIED | Work billed under CO-KCR-03, an unsigned draft, plus a 5% handling fee on travel. USD 10,726.88 of 53,374.01 can be approved |
+| VCS-INV-2026-0412 | VERIFIED | USD 26,280.00 matches SOW line A6, 10 site initiation visits at 2,628.00 |
+
+Each verdict arrived by email within minutes, with the clause behind every finding. Measured
+cost was about USD 0.25 per invoice on Claude Opus; the default is now Claude Sonnet, which
+costs less (set `CLAUDE_MODEL` in `.env` to change it). To cut cost further, set
+`CLAUDE_FOR=flagged`: the free rule checks run first, and only invoices they cannot verify go
+to Claude.
+
+Automated tests (`pytest -q`, 14 tests): reading the contract pack as PDF and as Word; all three
+invoices give the results above; folder mode end to end through the MCP server; the Gmail path
+against a fake mailbox (search, download, notification, mark as read); attachments that match no
+contract are skipped; Claude reviewing only flagged invoices; duplicate detection; the Claude tool loop against a fake Claude API.
+
+Limits. This is a prototype tested on three synthetic invoices and one contract pack, not a
+production system. The invoice reader handles the common "Label: value" layout and a
+Code / Description / Reference / Qty / Unit price / Amount table; a real vendor's layout may
+need the parser, or Claude, to read it. It has not been measured against a labelled set of
+real invoices.
+
 ---
 
 ## The three ideas, in plain language
@@ -168,6 +341,20 @@ src/mcp_server.py     the MCP server: four tools
 src/agent.py          Payment Specialist Agent: Claude + the MCP tools in an agent loop
 src/demo_offline.py   the same tools, called by hand, no API key
 tests/test_tools.py   checks the rules and the retrieval
+
+Email edition
+sample_contracts/         synthetic CRO contract pack (2 MSAs, 2 SOWs, 6 change orders, PDF)
+invoices/                 three synthetic invoice PDFs (two clean, one with planted issues)
+src/make_invoices.py      makes those invoices
+src/contract_library.py   reads a contracts folder (PDF/Word), clauses, budgets, status, RAG index
+src/invoice_reader.py     invoice (PDF or Word) -> fields and line items
+src/invoice_checks.py     contract rules, each finding with the clause it relies on
+src/invoice_desk.py       the payment specialist's tasks (inbox, read, check, notify)
+src/mcp_server_invoices.py  the MCP server: those tasks as seven tools
+src/email_agent.py        the agent: watches the inbox, Claude drives the tools, emails you
+src/notify.py             writes and sends the notification email
+tests/test_email_flow.py  contract reading, all three invoices, fake Gmail mailbox
+.env.example              settings template (copy to .env, never upload .env)
 ```
 
 ## What a real deployment would add
@@ -175,10 +362,11 @@ tests/test_tools.py   checks the rules and the retrieval
 - **Real documents**: PDF contracts parsed into text, with embeddings and a vector database.
 - **Real systems behind MCP**: ERP (POs, invoices), the contract repository and CTMS, read-only first.
 - **Human in the loop**: Payment Specialist Agent drafts; an analyst approves every dispute before it goes to a vendor.
+- **A real mailbox integration**: a shared AP mailbox through the Gmail or Microsoft Graph API with OAuth, instead of an app password, and the agent running on a server rather than a laptop.
 - **Evaluation**: a labelled set of past invoices to measure how often Payment Specialist Agent's decision matches the analyst's.
 - **Audit trail**: log every tool call and cited clause for GxP and SOX review.
 
 ## Built with
 
-Claude Opus 5.5 through the Anthropic Python SDK (tool runner and MCP helpers), the official
-MCP Python SDK, and pandas. Synthetic data only.
+Claude (Sonnet 5.5 by default, Opus 5.5 optional) through the Anthropic Python SDK (tool runner and MCP helpers), the official
+MCP Python SDK, pandas, pdfplumber, python-docx and reportlab. Synthetic data only.
